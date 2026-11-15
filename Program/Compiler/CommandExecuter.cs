@@ -1,12 +1,13 @@
 ﻿using ModuleContracts.Abstractions;
 using ModuleContracts.Feedback;
+using ModuleContracts.Operations;
 using ModuleContracts.ServiceContracts;
 
 namespace HCLI.Program.Compiler
 {
     public class CommandExecuter : ICommandExecuterContract
     {
-        public void ExecuteCommand(UserInput? userInput)
+        public void ExecuteCommand(ArgumentOperation? userInput)
         {
             if (userInput == null) return;
 

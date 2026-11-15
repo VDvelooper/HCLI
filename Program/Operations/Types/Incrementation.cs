@@ -1,30 +1,31 @@
-﻿using HCLI.Program.Core.Abstractions;
-using System;
+﻿using ModuleContracts.Abstractions.Operations;
 
 namespace HCLI.Program.Operations.Types
 {
     internal class Incrementation : IOperation
     {
+        public string OperationName { get; private set; }
         public string OperationSymbol { get; private set; }
         public int OperandCount { get; private set; }
         public bool OperandBeforeSymbol { get; private set; }
         public Incrementation()
         {
+            OperationName = "Incrementation";
             OperationSymbol = "++";
             OperandCount = 1;
             OperandBeforeSymbol = true;
         }
 
-        public OperationData? Execute(List<string> input) // zzz
+        public OperationInOutData? Execute(List<string> input)
         {
-            List<OperationData>? operandValues = new List<OperationData>();
+            List<OperationInOutData>? operandValues = new List<OperationInOutData>();
 
             if (TryConvertToOprType(input, out operandValues))
             {
                 if (operandValues!.Count != OperandCount)
                     return null;
 
-                OperationData ret = operandValues[0];
+                OperationInOutData ret = operandValues[0];
 
                 ret.DoubleValue++;
 
@@ -34,9 +35,9 @@ namespace HCLI.Program.Operations.Types
             else return null;
         }
 
-        public bool TryConvertToOprType(string raw, out OperationData operand)
+        public bool TryConvertToOprType(string raw, out OperationInOutData operand)
         {
-            operand = new OperationData();
+            operand = new OperationInOutData();
 
             double value = 0;
             bool success = false;
@@ -50,16 +51,16 @@ namespace HCLI.Program.Operations.Types
             return success;
         }
 
-        public bool TryConvertToOprType(List<string> raw, out List<OperationData>? operands)
+        public bool TryConvertToOprType(List<string> raw, out List<OperationInOutData>? operands)
         {
-            operands = new List<OperationData>();
+            operands = new List<OperationInOutData>();
 
             double value = 0;
 
             foreach (string r in raw)
             {
                 if (double.TryParse(r, out value))
-                    operands.Add(new OperationData() { DoubleValue = value });
+                    operands.Add(new OperationInOutData() { DoubleValue = value });
                 else
                 {
                     operands = null!;

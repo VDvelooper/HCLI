@@ -1,6 +1,7 @@
 ﻿using ModuleContracts.Abstractions;
 using ModuleContracts.Feedback;
 using ModuleContracts.Feedback.Error;
+using ModuleContracts.Operations;
 
 namespace HCLI.Program.Commands
 {
@@ -21,7 +22,7 @@ namespace HCLI.Program.Commands
             ParentModule = parentModule;
         }
 
-        public IFeedback? Run(UserInput userInput)
+        public IFeedback? Run(ArgumentOperation userInput)
         {
             ModuleRegistry mr = Runtime.ModuleRegistry;
 

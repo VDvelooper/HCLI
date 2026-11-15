@@ -1,8 +1,8 @@
-﻿using HCLI.Program.Core.Abstractions;
+﻿using ModuleContracts.Abstractions.Operations;
 
 namespace HCLI.Program.Operations.Types
 {
-    internal class Decrementation : IOperationExecute<int>, IOperation
+    internal class Decrementation : IOperation
     {
         public string OperationSymbol { get; private set; }
         public int OperandCount { get; private set; }

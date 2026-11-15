@@ -3,8 +3,8 @@ using HCLI.Program.Core.Configuration;
 using HCLI.Program.Core.ConsoleComm;
 using HCLI.Program.Operations;
 using ModuleContracts;
-using ModuleContracts.Abstractions;
 using ModuleContracts.Feedback.Error;
+using ModuleContracts.Operations;
 using System.Diagnostics;
 
 namespace HCLI.Program
@@ -44,7 +44,7 @@ namespace HCLI.Program
             {
                 string? rawInput = ConsoleView.ReadUserInput("HCLI");
 
-                UserInput? userInput = CommandParser.Parse(rawInput);
+                ArgumentOperation? userInput = CommandParser.Parse(rawInput);
 
                 CommandExecuter.ExecuteCommand(userInput);
             }
@@ -55,7 +55,7 @@ namespace HCLI.Program
             ConfigManager = new ConfigManager();
             ConsoleView = new ConsoleView();
 
-            CommandParser = new CommandParser();
+            CommandParser = new Parser();
             SemanticValidator = new SemanticValidator();
             CommandExecuter = new CommandExecuter();
 
@@ -90,7 +90,7 @@ namespace HCLI.Program
         internal static ConsoleView ConsoleView { get; private set; } = new ConsoleView();
 
 
-        internal static CommandParser CommandParser { get; private set; }
+        internal static Parser CommandParser { get; private set; }
         internal static SemanticValidator SemanticValidator { get; private set; }
         internal static CommandExecuter CommandExecuter { get; private set; }
 

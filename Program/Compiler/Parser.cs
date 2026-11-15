@@ -1,17 +1,18 @@
-﻿using ModuleContracts.ServiceContracts;
-using ModuleContracts.Abstractions;
+﻿using ModuleContracts.Abstractions;
+using ModuleContracts.Abstractions.Operations;
 using ModuleContracts.Feedback.Error;
 using ModuleContracts.Feedback.Warning;
-using HCLI.Program.Core.Abstractions;
+using ModuleContracts.Operations;
+using ModuleContracts.ServiceContracts;
 
 namespace HCLI.Program.Compiler
 {
-    public class CommandParser : ICommandParserContract
+    public class Parser : ICommandParserContract
     {
         private static readonly Lexer _lexer = new Lexer();
         private static readonly FlagRegistry _flagRegistry = new FlagRegistry();
 
-        internal UserInput? Parse(string? raw)
+        internal OperationChain? Parse(string? raw)
         {
             if (string.IsNullOrEmpty(raw)) 
                 return null;
@@ -25,6 +26,11 @@ namespace HCLI.Program.Compiler
 
             // unary/binary/(trinary) operations check
 
+            Dictionary<int, ArgumentOperation> argOps    = new Dictionary<int, ArgumentOperation>();
+            Dictionary<int, UnaryOperation>    unaryOps  = new Dictionary<int, UnaryOperation>();
+            Dictionary<int, BinaryOperation>   binaryOps = new Dictionary<int, BinaryOperation>();
+
+            int lastPlace = 0;
 
             for (int i = 0; i < tokens.Count; i++)
             {
@@ -34,39 +40,83 @@ namespace HCLI.Program.Compiler
                 if (!Runtime.OperationsRegistry.TryGetOperation(token, out IOperation? foundOp) || foundOp == null)
                     continue;
 
-                int oprCount = foundOp.;
+                int oprCount = foundOp.OperandCount;
 
                 switch (foundOp.OperandCount)
                 {
                     case 1:
 
+                        // unary op.
+
                         if (foundOp.OperandBeforeSymbol)
                         {
                             string operandRaw = tokens[i - 1];
 
-                            
+                            if (!foundOp.TryConvertToOprType(operandRaw, out OperationInOutData operandsUnary)) // do I need to tell the user that the value they've given to that spec. op cannot be converted?
+                                continue;
 
+                            unaryOps.Add(lastPlace, new UnaryOperation(foundOp, operandsUnary));
+                            lastPlace++;
+                        }
+                        else
+                        {
+                            // IndexOutOfRangeException prev.
+                            if (i + 1 >= token.Count()) 
+                                continue;
+
+                            string operandRaw = tokens[i + 1];
+
+                            // do I need to tell the user that the value they've given to that spec. op cannot be converted?
+                            if (!foundOp.TryConvertToOprType(operandRaw, out OperationInOutData operandsUnary)) 
+                                continue;
+
+                            unaryOps.Add(lastPlace, new UnaryOperation(foundOp, operandsUnary));
+                            lastPlace++;
                         }
 
-                        break;
+                        continue;
 
                     case 2:
 
                         // binary op
 
-                        break;
+                        // IndexOutOfRangeException prev.
+                        if (i + 1 >= token.Count())
+                            continue;
+
+                        string operand1Raw = tokens[i - 1];
+                        string operand2Raw = tokens[i + 1];
+
+                        List<OperationInOutData> operandsBinaryList = new List<OperationInOutData>();
+                        OperationInOutData operandsBinary = new OperationInOutData();
+
+                        // do I need to tell the user that the value they've given to that spec. op cannot be converted?
+                        if (!foundOp.TryConvertToOprType(operand1Raw, out operandsBinary))
+                            continue;
+
+                        operandsBinaryList.Add(operandsBinary);
+
+                        // do I need to tell the user that the value they've given to that spec. op cannot be converted?
+                        if (!foundOp.TryConvertToOprType(operand2Raw, out operandsBinary))
+                            continue;
+
+                        operandsBinaryList.Add(operandsBinary);
+
+                        binaryOps.Add(lastPlace, new BinaryOperation(foundOp, operandsBinaryList));
+                        lastPlace++;
+
+                        continue;
 
                     case 3:
 
-                        // trinary op
+                        // trinary op.
 
-                        break;
+                        continue;
 
                     default:
                         Runtime.ConsoleView.PresentFeedback(new NotFound("The found operation's OperandCount is not acceptable."));
                         break;
                 }
-
 
             }
 
@@ -108,11 +158,6 @@ namespace HCLI.Program.Compiler
                 _optArgsRemain = found.OptionalArgCount;
                 command = found;
                 //Runtime.ContractsForModules.ConsoleViewContract.Debug($"Found base command. Command: {rawCommand}");
-            }
-            else
-            {
-                Runtime.ContractsForModules.ConsoleViewContract.PresentFeedback(new UnknownCommand($"The command {rawCommand} is uknown."));
-                return null;
             }
 
 
@@ -172,24 +217,24 @@ namespace HCLI.Program.Compiler
                 }
             }
 
-            UserInput? userInput = new UserInput(command, reqArgs, returnReqArgs, optArgs, returnOptArgs, flags, raw);
+            OperationChain? operationChain = new OperationChain(argOps, unaryOps, binaryOps);
 
-            if (userInput == null)
+            if (operationChain == null)
             {
-                Runtime.ContractsForModules.ConsoleViewContract.PresentFeedback(new InternalNullExeption("Generated UserInput was null."));
+                Runtime.ContractsForModules.ConsoleViewContract.PresentFeedback(new InternalNullExeption("Generated OperationChain was null."));
                 return null;
             }
 
-            if (!Runtime.SemanticValidator.Validate(userInput))
+            if (!Runtime.SemanticValidator.Validate(operationChain))
             {
                 Runtime.ContractsForModules.ConsoleViewContract.PresentFeedback(new UnknownCommand("The given command couldn't be validated semanticly."));
                 return null;
             }
             else
-                return userInput;
+                return operationChain;
         }
 
-        public UserInput? Parse(string? raw, ModuleBase sender)
+        /*public ArgumentOperation? Parse(string? raw, ModuleBase sender)
         {
             if (string.IsNullOrEmpty(raw))
                 return null;
@@ -293,7 +338,7 @@ namespace HCLI.Program.Compiler
                 }
             }
 
-            UserInput? userInput = new UserInput(command, reqArgs, returnReqArgs, optArgs, returnOptArgs, flags, raw);
+            ArgumentOperation? userInput = new ArgumentOperation(command, reqArgs, returnReqArgs, optArgs, returnOptArgs, flags, raw);
 
             if (userInput == null)
             {
@@ -308,7 +353,7 @@ namespace HCLI.Program.Compiler
             }
             else
                 return userInput;
-        }
+        }*/
 
         /*public bool TryParseGeneric<T>(string input, out T result) where T : struct
         {

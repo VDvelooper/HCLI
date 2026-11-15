@@ -1,7 +1,7 @@
 ﻿using HCLI.Program.Core.ConsoleComm;
-using ModuleContracts.Abstractions;
 using ModuleContracts.Feedback.Error;
 using ModuleContracts.Feedback.Warning;
+using ModuleContracts.Operations;
 
 namespace HCLI.Program.Compiler
 {
@@ -16,16 +16,18 @@ namespace HCLI.Program.Compiler
 
 
         /// <returns>Wheter the validation was successful or not.</returns>
-        internal bool Validate(UserInput userInput)
+        internal bool Validate(OperationChain operationChain)
         {
 
-            if (userInput.Command == null)
+            for (var op in operationChain.)
+
+            if (operationChain.Command == null)
             {
-                Runtime.ContractsForModules.ConsoleViewContract.PresentFeedback(new UnknownCommand($"The command {userInput.Raw} is uknown."));
+                Runtime.ContractsForModules.ConsoleViewContract.PresentFeedback(new UnknownCommand($"The command {operationChain.Raw} is uknown."));
                 return false;
             }
 
-            if (userInput.RequiredArgs.Count != userInput.RequiredArgsCount)
+            if (operationChain.RequiredArgs.Count != operationChain.RequiredArgsCount)
             {
                 _consoleView.PresentFeedback(new MissingRequiredArgument());
                 return false;
