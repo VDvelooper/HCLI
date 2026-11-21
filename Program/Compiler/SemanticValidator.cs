@@ -18,6 +18,7 @@ namespace HCLI.Program.Compiler
         /// <returns>Wheter the validation was successful or not.</returns>
         internal bool Validate(OperationChain operationChain)
         {
+            Dictionary<int, >
 
             for (var op in operationChain.)
 

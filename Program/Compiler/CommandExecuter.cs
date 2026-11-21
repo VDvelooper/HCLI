@@ -7,13 +7,13 @@ namespace HCLI.Program.Compiler
 {
     public class CommandExecuter : ICommandExecuterContract
     {
-        public void ExecuteCommand(ArgumentOperation? userInput)
+        public void ExecuteCommand(OperationChain? operationChain)
         {
-            if (userInput == null) return;
+            if (operationChain == null) return;
 
             IFeedback feedback;
 
-            feedback = userInput.Command.Execute(userInput);
+            feedback = operationChain.Command.Execute(operationChain);
 
             Runtime.ConsoleView.PresentFeedback(feedback);
 
@@ -21,17 +21,17 @@ namespace HCLI.Program.Compiler
             Runtime.ConsoleView.Message();
             
 
-            if (userInput.TryGetFlag(FlagID.Debug, out _))
+            if (operationChain.TryGetFlag(FlagID.Debug, out _))
             {
                 Runtime.ContractsForModules.ConsoleViewContract.Debug(
                     $"Debug details:\n" +
-                    $"Full command: {userInput.Raw}\n" +
-                    $"Lexed command: {userInput.Command}\n" +
-                    $"Required args count: {userInput.RequiredArgs.Count}\n" +
-                    $"Optional args count: {userInput.OptionalArgs.Count}"
+                    $"Full command: {operationChain.Raw}\n" +
+                    $"Lexed command: {operationChain.Command}\n" +
+                    $"Required args count: {operationChain.RequiredArgs.Count}\n" +
+                    $"Optional args count: {operationChain.OptionalArgs.Count}"
                 );
                 Runtime.ContractsForModules.ConsoleViewContract.Debug("Found flags:");
-                userInput.DetectedFlags.ForEach(flag => Runtime.ContractsForModules.ConsoleViewContract.Debug($"  {flag.FlagDefinition.Name}"));
+                operationChain.DetectedFlags.ForEach(flag => Runtime.ContractsForModules.ConsoleViewContract.Debug($"  {flag.FlagDefinition.Name}"));
 
                 Runtime.ConsoleView.Message();
             }            
