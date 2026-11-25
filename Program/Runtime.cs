@@ -44,9 +44,11 @@ namespace HCLI.Program
             {
                 string? rawInput = ConsoleView.ReadUserInput("HCLI");
 
-                ArgumentOperation? userInput = CommandParser.Parse(rawInput);
+                OperationChain? opChain = CommandParser.Parse(rawInput);
 
-                CommandExecuter.ExecuteCommand(userInput);
+                SemanticValidator.Validate(opChain);
+
+                CommandExecuter.ExecuteCommand(opChain);
             }
         }
 

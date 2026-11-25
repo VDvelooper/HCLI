@@ -8,12 +8,15 @@ namespace HCLI.Program.Operations.Types
         public string OperationSymbol { get; private set; }
         public int OperandCount { get; private set; }
         public bool OperandBeforeSymbol { get; private set; }
+        public Type OperandType { get; private set; }
+
         public Incrementation()
         {
             OperationName = "Incrementation";
             OperationSymbol = "++";
             OperandCount = 1;
             OperandBeforeSymbol = true;
+            OperandType = typeof(double);
         }
 
         public OperationInOutData? Execute(List<string> input)

@@ -24,7 +24,6 @@ namespace HCLI.Program.Compiler
             }
 
 
-            // ------------ unary/binary/(trinary) operations check ------------
 
             Dictionary<int, ArgumentOperation> argOps = new Dictionary<int, ArgumentOperation>();
             Dictionary<int, UnaryOperation> unaryOps = new Dictionary<int, UnaryOperation>();
