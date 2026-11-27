@@ -41,8 +41,7 @@ namespace HCLI.Program.Compiler
 
                 // ------------ argument operation check ------------
 
-                if (TryParseArgumentOperation(i, token, tokens, out ArgumentOperation? argumentOperation) && argumentOperation != null/* &&
-                     zzz <- ide mit gondoltam mi kellene még?*/)
+                if (TryParseArgumentOperation(i, token, tokens, out ArgumentOperation? argumentOperation) && argumentOperation != null/* && zzz <- ide mit gondoltam mi kellene még?*/)
                 {
 
                     argOps.Add(i, argumentOperation);
@@ -56,98 +55,60 @@ namespace HCLI.Program.Compiler
 
                 // ------------ logical operation check ------------
 
-                if (!Runtime.OperationsRegistry.TryGetOperation(token, out IOperation? foundOp) || foundOp == null)
-                    continue;
-
-                int oprCount = foundOp.OperandCount;
-
-                switch (foundOp.OperandCount)
+                if (Runtime.OperationsRegistry.TryGetOperation(token, out IOperation? foundOp) && foundOp != null)
                 {
-                    // every case is ending with a continue
 
-                    case 1:
+                    int oprCount = foundOp.OperandCount;
 
-                        // unary op.
+                    switch (foundOp.OperandCount)
+                    {
+                        // every case is ending with a continue
 
-                        if (foundOp.OperandBeforeSymbol)
-                        {
-                            string operandRaw = tokens[i - 1];
+                        case 1:
 
-                            if (!foundOp.TryConvertToOprType(operandRaw, out OperationInOutData operandsUnary)) // do I need to tell the user that the value they've given to that spec. op cannot be converted?
+                            // unary op.
+
+                            // we need this, because the found operation is IOperation type only. Basically => we need to parse again to specify the found operation
+                            if (!TryParseUnaryOperation(i, foundOp, tokens, out UnaryOperation? unaryOperation) || unaryOperation == null)
                                 continue;
 
-                            unaryOps.Add(lastPlace, new UnaryOperation(foundOp, operandsUnary));
+                            unaryOps.Add(lastPlace, unaryOperation);
                             lastPlace++;
-                        }
-                        else
-                        {
-                            // IndexOutOfRangeException prev.
-                            if (i + 1 >= token.Count())
+
+                            continue;
+
+                        case 2:
+
+                            // binary op
+
+                            if (!TryParseBinaryOperation(i, foundOp, tokens, out BinaryOperation? binaryOperation) || binaryOperation == null)
                                 continue;
 
-                            string operandRaw = tokens[i + 1];
-
-                            // do I need to tell the user that the value they've given to that spec. op cannot be converted?
-                            if (!foundOp.TryConvertToOprType(operandRaw, out OperationInOutData operandsUnary))
-                                continue;
-
-                            unaryOps.Add(lastPlace, new UnaryOperation(foundOp, operandsUnary));
+                            binaryOps.Add(lastPlace, binaryOperation);
                             lastPlace++;
-                        }
 
-                        continue;
-
-                    case 2:
-
-                        // binary op
-
-                        // IndexOutOfRangeException prev.
-                        if (i + 1 >= token.Count())
                             continue;
 
-                        string operand1Raw = tokens[i - 1];
-                        string operand2Raw = tokens[i + 1];
+                        case 3:
 
-                        List<OperationInOutData> operandsBinaryList = new List<OperationInOutData>();
-                        OperationInOutData operandsBinary = new OperationInOutData();
+                            // trinary op.
 
-                        // do I need to tell the user that the value they've given to that spec. op cannot be converted?
-                        if (!foundOp.TryConvertToOprType(operand1Raw, out operandsBinary))
                             continue;
 
-                        operandsBinaryList.Add(operandsBinary);
+                        default:
+                            Runtime.ConsoleView.PresentFeedback(new NotFound("The found operation's OperandCount is not acceptable."));
+                            break;
+                    }
 
-                        // do I need to tell the user that the value they've given to that spec. op cannot be converted?
-                        if (!foundOp.TryConvertToOprType(operand2Raw, out operandsBinary))
-                            continue;
-
-                        operandsBinaryList.Add(operandsBinary);
-
-                        binaryOps.Add(lastPlace, new BinaryOperation(foundOp, operandsBinaryList));
-                        lastPlace++;
-
-                        continue;
-
-                    case 3:
-
-                        // trinary op.
-
-                        continue;
-
-                    default:
-                        Runtime.ConsoleView.PresentFeedback(new NotFound("The found operation's OperandCount is not acceptable."));
-                        break;
                 }
-
 
 
                 // ------------ flag check ------------
 
-                if (!TryParseFlag(i, token, tokens, out ParsedFlag? flag) || flag == null)
-                    continue;
-
-                parsedFlag.Add(flag);
-
+                if (TryParseFlag(i, token, tokens, out ParsedFlag? flag) && flag != null)
+                {
+                    parsedFlag.Add(flag);
+                }
             }
 
 
@@ -341,7 +302,8 @@ namespace HCLI.Program.Compiler
 
 
 
-            // parsing the arguments for the found command
+            // ------------ argument location check ------------
+
 
             List<string> requiredArguments = new List<string>();
             List<string> optionalArguments = new List<string>();
@@ -380,12 +342,12 @@ namespace HCLI.Program.Compiler
             return true;
         }
 
-        private bool TryParseUnaryOperation(int prasingIteratorIndex, string token, List<string> tokens, out UnaryOperation? unaryOperation)
+        private bool TryParseUnaryOperation(int prasingIteratorIndex, IOperation? foundOp, List<string> tokens, out UnaryOperation? unaryOperation)
         {
 
             unaryOperation = null;
 
-            if (!Runtime.OperationsRegistry.TryGetOperation(token, out IOperation? foundOp) || foundOp == null)
+            if (foundOp == null)
                 return false;
 
             if (foundOp.OperandCount != 1)
@@ -444,12 +406,14 @@ namespace HCLI.Program.Compiler
             }
         }
 
-        private bool TryParseBinaryOperation(int prasingIteratorIndex, string token, List<string> tokens, out BinaryOperation? binaryOperation)
+        private bool TryParseBinaryOperation(int prasingIteratorIndex, IOperation? foundOp, List<string> tokens, out BinaryOperation? binaryOperation)
         {
             binaryOperation = default;
 
-            if (!Runtime.OperationsRegistry.TryGetOperation(token, out IOperation? foundOp) || foundOp == null)
+
+            if (foundOp == null)
                 return false;
+
 
             int oprCount = foundOp.OperandCount;
 
@@ -466,6 +430,8 @@ namespace HCLI.Program.Compiler
             List<OperationInOutData> operandsBinaryList = new List<OperationInOutData>();
             OperationInOutData operandsBinary = new OperationInOutData();
 
+
+
             // do I need to tell the user that the value they've given to that spec. op cannot be converted?
             if (!foundOp.TryConvertToOprType(operand1Raw, out operandsBinary))
             {
@@ -475,11 +441,14 @@ namespace HCLI.Program.Compiler
 
             operandsBinaryList.Add(operandsBinary);
 
+
             // do I need to tell the user that the value they've given to that spec. op cannot be converted?
             if (!foundOp.TryConvertToOprType(operand2Raw, out operandsBinary))
                 return false;
 
             operandsBinaryList.Add(operandsBinary);
+
+
 
             binaryOperation = new BinaryOperation(foundOp, operandsBinaryList);
 

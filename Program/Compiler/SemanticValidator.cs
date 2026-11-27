@@ -55,7 +55,6 @@ namespace HCLI.Program.Compiler
                 return false;
 
 
-
             foreach (var pair in operationChain.ArgumentOperations!)
             {
                 ArgumentOperation argOp = pair.Value;
