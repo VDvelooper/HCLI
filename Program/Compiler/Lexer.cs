@@ -1,4 +1,4 @@
-﻿using HCLI.Program.Core.Abstractions;
+﻿using ModuleContracts.Abstractions.Operations;
 using System.Text;
 
 namespace HCLI.Program.Compiler
@@ -39,8 +39,7 @@ namespace HCLI.Program.Compiler
                             nextToken != char.MaxValue &&
                             Runtime.OperationsRegistry.IsCharPartOfMultiSymbOp(c) &&
                             Runtime.OperationsRegistry.IsCharPartOfMultiSymbOp(nextToken) &&
-                            Runtime.OperationsRegistry.TryGetOperation(c.ToString() + nextToken, out IOperation? _foundDouble) &&
-                            _foundDouble != null)
+                            Runtime.OperationsRegistry.DoesOperationExist(c.ToString() + nextToken))
                         {
                             if (current.Length > 0)
                             {

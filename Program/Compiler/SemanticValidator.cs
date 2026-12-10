@@ -23,36 +23,18 @@ namespace HCLI.Program.Compiler
 
             if (operationChain == null)
             {
-                Runtime.ConsoleView.PresentFeedback(new InternalNullExeption($"The operation chain could not be assembled."));
+                Runtime.ConsoleView.PresentFeedback(new InternalNullExeption($"The operation chain could not be assembled because it is null."));
                 return false;
             }
             
-            if (operationChain.ArgumentOperations == null)
+            if (operationChain.ArgumentOperations == null ||
+                operationChain.UnaryOperations == null ||
+                operationChain.BinaryOperations == null ||
+                operationChain.Flags == null)
             {
-                Runtime.ConsoleView.PresentFeedback(new InternalNullExeption($"Operation chain: Argument operation set was null."));
-                fatalValidationError = true;
-            }
-
-            if (operationChain.UnaryOperations == null)
-            {
-                Runtime.ConsoleView.PresentFeedback(new InternalNullExeption($"Operation chain: Unary operation set was null."));
-                fatalValidationError = true;
-            }
-
-            if (operationChain.BinaryOperations == null)
-            {
-                Runtime.ConsoleView.PresentFeedback(new InternalNullExeption($"Operation chain: Binary operation set was null."));
-                fatalValidationError = true;
-            }
-
-            if (operationChain.Flags == null)
-            {
-                Runtime.ConsoleView.PresentFeedback(new InternalNullExeption($"Operation chain: Flag set was null."));
-                fatalValidationError = true;
-            }
-
-            if (fatalValidationError)
+                Runtime.ConsoleView.PresentFeedback(new InternalNullExeption($"Operation chain: All operation lists where null."));
                 return false;
+            }
 
 
             foreach (var pair in operationChain.ArgumentOperations!)

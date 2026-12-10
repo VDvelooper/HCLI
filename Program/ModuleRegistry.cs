@@ -40,47 +40,39 @@ namespace HCLI.Program
 
             foreach (string possibleAbsDllPath in possibleDllPaths)
             {
-                try
+                Console.Write($"possibleAbsDllPath=");
+                Console.WriteLine(possibleAbsDllPath);
+
+                AssemblyLoadContext mdlCtxt = new AssemblyLoadContext(possibleAbsDllPath, true); // moduleContext
+
+                Type[] moduleDllTypes = mdlCtxt.LoadFromAssemblyPath(possibleAbsDllPath).GetTypes();
+
+                Type? foundMdlType = moduleDllTypes.Where(type =>
+                !type.IsAbstract &&
+                !type.IsInterface &&
+                type.IsSubclassOf(moduleBaseClass) &&
+                !DetectedModules.ContainsKey(type))
+                .First();
+
+                if (foundMdlType == null)
                 {
-                    Console.Write($"possibleAbsDllPath=");
-                    Console.WriteLine(possibleAbsDllPath);
-
-                    AssemblyLoadContext mdlCtxt = new AssemblyLoadContext(possibleAbsDllPath, true); // moduleContext
-
-                    Type[] moduleDllTypes = mdlCtxt.LoadFromAssemblyPath(possibleAbsDllPath).GetTypes();
-
-                    Type? foundMdlType = moduleDllTypes.Where(type =>
-                    !type.IsAbstract &&
-                    !type.IsInterface &&
-                    type.IsSubclassOf(moduleBaseClass) &&
-                    !DetectedModules.ContainsKey(type))
-                    .First();
-
-                    if (foundMdlType == null)
-                    {
-                        mdlCtxt.Unload();
-                        continue;
-                    }
-
-
-                    string correctCtxtName = Path.GetFileNameWithoutExtension(possibleAbsDllPath);
-
-                    // mert -> a context neve ne az egész path legyen
                     mdlCtxt.Unload();
-
-                    mdlCtxt = new AssemblyLoadContext(correctCtxtName, true);
-
-                    mdlCtxt.LoadFromAssemblyPath(possibleAbsDllPath);
-
-
-                    LoadedContexts.Add(mdlCtxt);
-                    DetectedModules.Add(foundMdlType, possibleAbsDllPath); // ModuleBase will store the abs path for, whatever. Why not scenario
-
+                    continue;
                 }
-                catch (Exception ex)
-                {
-                    Runtime.ContractsForModules.ConsoleViewContract.FatalError($"{ex.Message} (DetectModules())");
-                }
+
+
+                string correctCtxtName = Path.GetFileNameWithoutExtension(possibleAbsDllPath);
+
+                // mert -> a context neve ne az egész path legyen
+                mdlCtxt.Unload();
+
+                mdlCtxt = new AssemblyLoadContext(correctCtxtName, true);
+
+                mdlCtxt.LoadFromAssemblyPath(possibleAbsDllPath);
+
+
+                LoadedContexts.Add(mdlCtxt);
+                DetectedModules.Add(foundMdlType, possibleAbsDllPath); // ModuleBase will store the abs path for, whatever. Why not scenario
             }
         }
 

@@ -48,7 +48,7 @@ namespace HCLI.Program
 
                 SemanticValidator.Validate(opChain);
 
-                CommandExecuter.ExecuteCommand(opChain);
+                CommandExecuter.ExecuteCommandChain(opChain);
             }
         }
 
@@ -62,7 +62,7 @@ namespace HCLI.Program
             CommandExecuter = new CommandExecuter();
 
             CommandRegistry = new CommandRegistry();
-            OperationsRegistry = new OperationsRegistry();
+            OperationsRegistry = new OperationRegistry();
             ModuleRegistry = new ModuleRegistry();
 
 
@@ -98,7 +98,7 @@ namespace HCLI.Program
 
 
         internal static CommandRegistry CommandRegistry { get; private set; }
-        internal static OperationsRegistry OperationsRegistry { get; private set; }
+        internal static OperationRegistry OperationsRegistry { get; private set; }
         internal static ModuleRegistry ModuleRegistry { get; private set; }
         internal static ConfigManager ConfigManager { get; private set; } 
 

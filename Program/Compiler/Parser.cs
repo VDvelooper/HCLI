@@ -24,7 +24,6 @@ namespace HCLI.Program.Compiler
             }
 
 
-
             Dictionary<int, ArgumentOperation> argOps = new Dictionary<int, ArgumentOperation>();
             Dictionary<int, UnaryOperation> unaryOps = new Dictionary<int, UnaryOperation>();
             Dictionary<int, BinaryOperation> binaryOps = new Dictionary<int, BinaryOperation>();
@@ -32,11 +31,11 @@ namespace HCLI.Program.Compiler
 
             int lastPlace = 0;
 
+
             for (int i = 0; i < tokens.Count; i++)
             {
 
                 string token = tokens[i];
-
 
 
                 // ------------ argument operation check ------------
@@ -50,7 +49,6 @@ namespace HCLI.Program.Compiler
 
                     continue;
                 }
-
 
 
                 // ------------ logical operation check ------------
@@ -114,6 +112,80 @@ namespace HCLI.Program.Compiler
 
 
 
+            UnaryOperation? currentUnaryOp = null;
+            BinaryOperation? currentBinaryOp = null;
+            ArgumentOperation? currentArgOp = null;
+
+            int currPriority = 0;
+
+            // első megadása fix
+            if (unaryOps.ContainsKey(currPriority))
+            {
+                currentUnaryOp = unaryOps[currPriority];
+            }
+            else if (binaryOps.ContainsKey(currPriority))
+            {
+                currentBinaryOp = binaryOps[currPriority];
+            }
+            else if (argOps.ContainsKey(currPriority))
+            {
+                currentArgOp = argOps[currPriority];
+            }
+
+            for (int pri = 0; pri < unaryOps.Count + binaryOps.Count + argOps.Count; pri++)
+            {
+
+                // zzz...
+
+            }
+
+
+            for (int i = 0; i < tokens.Count; currPriority++)
+            {
+
+                if (currentUnaryOp != null)
+                {
+
+                    i += currentUnaryOp.Operation.OperandCount + 1;
+
+                }
+                else if (currentBinaryOp != null)
+                {
+
+                    i += currentBinaryOp.Operation.OperandCount + 2;
+
+                }
+                else if (currentArgOp != null)
+                {
+
+                    i += 1 + currentArgOp.RequiredArgs.Count + currentArgOp.OptionalArgs.Count;
+
+                }
+
+
+
+
+
+                currentUnaryOp = null;
+                currentBinaryOp = null;
+                currentArgOp = null;
+
+                if (unaryOps.ContainsKey(currPriority))
+                {
+                    currentUnaryOp = unaryOps[currPriority];
+                }
+                else if (binaryOps.ContainsKey(currPriority))
+                {
+                    currentBinaryOp = binaryOps[currPriority];
+                }
+                else if (argOps.ContainsKey(currPriority))
+                {
+                    currentArgOp = argOps[currPriority];
+                }
+
+            }
+
+
             OperationChain? operationChain = new OperationChain(argOps, unaryOps, binaryOps, parsedFlag);
 
             if (operationChain == null)
@@ -131,9 +203,9 @@ namespace HCLI.Program.Compiler
                 return operationChain;
         }
 
-        /*public ArgumentOperation? Parse(string? raw, ModuleBase sender)
+        public ArgumentOperation? Parse(string? raw, ModuleBase sender)
         {
-            if (string.IsNullOrEmpty(raw))
+            /*if (string.IsNullOrEmpty(raw))
                 return null;
 
             List<string> tokens = _lexer.Tokenize(raw);
@@ -249,25 +321,9 @@ namespace HCLI.Program.Compiler
                 return null;
             }
             else
-                return userInput;
-        }*/
-
-        /*public bool TryParseGeneric<T>(string input, out T result) where T : struct
-        {
-            var type = typeof(T);
-            var method = type.GetMethod("TryParse", new[] { typeof(string), type.MakeByRefType() });
-
-            if (method == null)
-            {
-                result = default(T);
-                return false;
-            }
-
-            var parameters = new object[] { input, null! };
-            bool success = (bool)method.Invoke(null, parameters);
-            result = (T)parameters[1];
-            return success;
-        }*/
+                return userInput;*/
+            return null;
+        }
 
 
         // -- private -- //
@@ -356,54 +412,37 @@ namespace HCLI.Program.Compiler
             int oprCount = foundOp.OperandCount;
 
 
-            OperationInOutData data = new OperationInOutData();
+            OperationData? operandsUnary = null;
 
 
-            if (foundOp.OperandBeforeSymbol)
+            if (prasingIteratorIndex - 1 < tokens.Count && prasingIteratorIndex > 0)
             {
-                if (prasingIteratorIndex - 1 >= tokens.Count)
-                {
-                    Runtime.ConsoleView.PresentFeedback(new NotFound("Index is out of bounds when searching for unary operand."));
-                    return false;
-                }
-
-
-                string operandRaw = tokens[prasingIteratorIndex - 1];
-
+                string operandBefore = tokens[prasingIteratorIndex - 1];
 
                 // do I need to tell the user that the value they've given to that spec. op cannot be converted?
-                if (!foundOp.TryConvertToOprType(operandRaw, out OperationInOutData operandsUnary)) 
-                    return false;
+                if (foundOp.TryConvertToOprType(operandBefore, out operandsUnary))
+                    foundOp.OperandBeforeSymbol = false;
+                    
+            }
+            else if (prasingIteratorIndex + 1 < tokens.Count && prasingIteratorIndex >= 0)
+            {
+                string operandAfter = tokens[prasingIteratorIndex + 1];
 
-                unaryOperation = new UnaryOperation(foundOp, operandsUnary);
-
-                return true;
+                // do I need to tell the user that the value they've given to that spec. op cannot be converted?
+                if (foundOp.TryConvertToOprType(operandAfter, out operandsUnary))
+                    foundOp.OperandBeforeSymbol = true;
             }
             else
             {
-                // IndexOutOfRangeException prev.
-                if (prasingIteratorIndex + 1 >= tokens.Count)
-                {
-                    Runtime.ConsoleView.PresentFeedback(new NotFound("Index is out of bounds when searching for unary operand."));
-                    return false;
-                }
-
-
-                string operandRaw = tokens[prasingIteratorIndex + 1];
-
-
-                // do I need to tell the user that the value they've given to that spec. op cannot be converted?
-                if (!foundOp.TryConvertToOprType(operandRaw, out OperationInOutData operandsUnary))
-                {
-                    Runtime.ConsoleView.PresentFeedback(new TypeConvertingExeption($"The value of the '{operandRaw}' operand can not be converted."));
-                    return false;
-                }
-
-                unaryOperation = new UnaryOperation(foundOp, operandsUnary);
-
-                return true;
-
+                Runtime.ConsoleView.PresentFeedback(new NotFound("Index is out of bounds when searching for unary operand."));
             }
+
+            if (operandsUnary == null) return false;
+
+
+            unaryOperation = new UnaryOperation(foundOp, operandsUnary);
+
+            return true;
         }
 
         private bool TryParseBinaryOperation(int prasingIteratorIndex, IOperation? foundOp, List<string> tokens, out BinaryOperation? binaryOperation)
@@ -427,8 +466,8 @@ namespace HCLI.Program.Compiler
             string operand1Raw = tokens[prasingIteratorIndex - 1];
             string operand2Raw = tokens[prasingIteratorIndex + 1];
 
-            List<OperationInOutData> operandsBinaryList = new List<OperationInOutData>();
-            OperationInOutData operandsBinary = new OperationInOutData();
+            List<OperationData> operandsBinaryList = new List<OperationData>();
+            OperationData operandsBinary = new OperationData();
 
 
 
@@ -454,6 +493,8 @@ namespace HCLI.Program.Compiler
 
             return true;
         }
+
+        //private bool TryFind
 
         private bool TryParseFlag(int parsingIteratiorIndex, string token, List<string> tokens, out ParsedFlag? flag)
         {
