@@ -107,7 +107,7 @@ namespace HCLI.Program
         }
 
 
-        internal bool TryGetModuleSubCommand(string command, out ICommand? found)
+        internal bool TryGetModuleSubCommand(string command, out ArgumentExpression? found)
         {
             found = null;
 
@@ -126,7 +126,7 @@ namespace HCLI.Program
             return false;
         }
 
-        internal bool TryGetBaseCommand(string command, out ICommand? found)
+        internal bool TryGetBaseCommand(string command, out ArgumentExpression? found)
         {
             found = null;
 

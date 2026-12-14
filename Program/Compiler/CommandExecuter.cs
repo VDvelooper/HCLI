@@ -14,7 +14,7 @@ namespace HCLI.Program.Compiler
             if (operationChain == null) return;
 
             IOperation? operation = null;
-            ICommand? command = null;
+            ArgumentExpression? command = null;
 
             IFeedback? feedback = null;
             OperationData? logicOpResoult = null;

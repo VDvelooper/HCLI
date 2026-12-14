@@ -2,6 +2,7 @@
 using ModuleContracts.Abstractions.Operations;
 using ModuleContracts.Feedback.Error;
 using ModuleContracts.Operations;
+using ModuleContracts.Operations.Expressions;
 using ModuleContracts.ServiceContracts;
 
 namespace HCLI.Program.Compiler
@@ -329,29 +330,29 @@ namespace HCLI.Program.Compiler
         // -- private -- //
 
 
-        private bool TryParseArgumentOperation(int prasingIteratorIndex, string token, List<string> tokens, out ArgumentOperation? argumentOperation)
+        private bool TryParseArgumentOperation(int prasingIteratorIndex, string token, List<string> tokens, out ArgumentOperation? argumentOperation, out ArgumentExpression? argumentExpression)
         {
             argumentOperation = null;
 
 
-            ICommand command = null!;
+            argumentExpression = null!;
             int _reqArgsRemain = 0;
             int _optArgsRemain = 0;
 
-            if (Runtime.CommandRegistry.TryGetHCLICommand(token, out command!) && command != null)
+            if (Runtime.CommandRegistry.TryGetHCLICommand(token, out argumentExpression!) && argumentExpression != null)
             {
-                _reqArgsRemain = command.RequiredArgCount;
-                _optArgsRemain = command.OptionalArgCount;
+                _reqArgsRemain = argumentExpression.RequiredArgCount;
+                _optArgsRemain = argumentExpression.OptionalArgCount;
             }
-            else if (Runtime.ModuleRegistry.TryGetModuleSubCommand(token, out command!) && command != null)
+            else if (Runtime.ModuleRegistry.TryGetModuleSubCommand(token, out argumentExpression!) && argumentExpression != null)
             {
-                _reqArgsRemain = command.RequiredArgCount;
-                _optArgsRemain = command.OptionalArgCount;
+                _reqArgsRemain = argumentExpression.RequiredArgCount;
+                _optArgsRemain = argumentExpression.OptionalArgCount;
             }
-            else if (Runtime.ModuleRegistry.TryGetBaseCommand(token, out command!) && command != null)
+            else if (Runtime.ModuleRegistry.TryGetBaseCommand(token, out argumentExpression!) && argumentExpression != null)
             {
-                _reqArgsRemain = command.RequiredArgCount;
-                _optArgsRemain = command.OptionalArgCount;
+                _reqArgsRemain = argumentExpression.RequiredArgCount;
+                _optArgsRemain = argumentExpression.OptionalArgCount;
             }
             else
                 return false;
@@ -393,9 +394,17 @@ namespace HCLI.Program.Compiler
 
             }
 
-            argumentOperation = new ArgumentOperation(command, requiredArguments, returnReqArgs, optionalArguments, returnOptArgs, token);
+            argumentOperation = new ArgumentOperation(argumentExpression, token);
 
             return true;
+        }
+
+        private bool TryGetOperands(ArgumentExpression expression, List<IOper> expressions, out ArgumentOperation operation)
+        {
+            for (int i = 0; i < expression.RequiredArgCount; i++)
+            {
+
+            }
         }
 
         private bool TryParseUnaryOperation(int prasingIteratorIndex, IOperation? foundOp, List<string> tokens, out UnaryOperation? unaryOperation)

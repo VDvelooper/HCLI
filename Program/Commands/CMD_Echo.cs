@@ -4,7 +4,7 @@ using ModuleContracts.Operations;
 
 namespace HCLI.Program.Commands
 {
-    internal class CMD_Echo : ICommand
+    internal class CMD_Echo : ArgumentExpression
     {
         public string Syntax { get; }
         public int RequiredArgCount { get; }

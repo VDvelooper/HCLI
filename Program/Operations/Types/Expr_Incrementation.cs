@@ -3,7 +3,7 @@ using ModuleContracts.Operations.Experssions;
 
 namespace HCLI.Program.Operations.Types
 {
-    internal class Op_Decrementation : UnaryExpression, IOperation
+    internal class Expr_Incrementation : UnaryExpression, IOperation
     {
         public string OperationName { get; private set; }
         public string OperationSymbol { get; private set; }
@@ -11,10 +11,10 @@ namespace HCLI.Program.Operations.Types
         public bool OperandBeforeSymbol { get; set; }
         public Type OperandType { get; private set; }
 
-        public Op_Decrementation(Type operandType) : base(operandType)
+        public Expr_Incrementation(Type operandType) : base(operandType)
         {
-            OperationName = "Decrementation";
-            OperationSymbol = "-*";
+            OperationName = "Incrementation";
+            OperationSymbol = "++";
             OperandCount = 1;
             OperandBeforeSymbol = true;
             OperandType = typeof(double);
@@ -24,7 +24,7 @@ namespace HCLI.Program.Operations.Types
         {
             if (double.TryParse(Operand.ToString(), out double resoult))
                 return resoult + 1;
-            else
+            else 
                 return Operand;
         }
 
@@ -36,7 +36,7 @@ namespace HCLI.Program.Operations.Types
 
             OperationData ret = new OperationData();
 
-            ret.DoubleValue = data[0].DoubleValue - 1;
+            ret.DoubleValue = data[0].DoubleValue + 1;
 
             return ret;
         }

@@ -4,7 +4,7 @@ using ModuleContracts.Operations;
 
 namespace HCLI.Program.Commands
 {
-    internal class CMD_Help : ICommand
+    internal class CMD_Help : ArgumentExpression
     {
         public string Syntax { get; }
         public int RequiredArgCount { get; }
@@ -23,7 +23,7 @@ namespace HCLI.Program.Commands
 
         public IFeedback? Run(ArgumentOperation userInput) 
         {
-            foreach (KeyValuePair<string, ICommand> command in Runtime.CommandRegistry.Commands)
+            foreach (KeyValuePair<string, ArgumentExpression> command in Runtime.CommandRegistry.Commands)
             {
                 Runtime.ConsoleView.Message($"{command.Value.Syntax} - {command.Value.Description}");
             }

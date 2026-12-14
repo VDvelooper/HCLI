@@ -5,7 +5,7 @@ namespace HCLI.Program
 {
     internal class CommandRegistry
     {
-        internal Dictionary<string, ICommand> Commands;
+        internal Dictionary<string, ArgumentExpression> Commands;
 
         internal CommandRegistry()
         {
@@ -29,7 +29,7 @@ namespace HCLI.Program
             };
         }
 
-        internal bool TryGetHCLICommand(string command, out ICommand? found)
+        internal bool TryGetHCLICommand(string command, out ArgumentExpression? found)
         {
             found = Commands.Where(x=>x.Value.Syntax == command).Select(x => x.Value).FirstOrDefault();
             return found != null;
@@ -39,7 +39,7 @@ namespace HCLI.Program
         /// Search which includes only Module subcommands.
         /// </summary>
         /// <returns>Base command or Module command</returns>
-        internal bool TryGetModuleSubCommand(string command, out ICommand? found)
+        internal bool TryGetModuleSubCommand(string command, out ArgumentExpression? found)
         {
             ModuleRegistry mr = Runtime.ModuleRegistry;
 
@@ -52,7 +52,7 @@ namespace HCLI.Program
         /// Search which includes Base Commands and Module subcommands.
         /// </summary>
         /// <returns>Base command or Module's subcommand</returns>
-        internal bool TryGetModuleCommand(string command, out ICommand? found)
+        internal bool TryGetModuleCommand(string command, out ArgumentExpression? found)
         {
             ModuleRegistry mr = Runtime.ModuleRegistry;
 

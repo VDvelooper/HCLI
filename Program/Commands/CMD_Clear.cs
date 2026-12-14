@@ -4,7 +4,7 @@ using ModuleContracts.Operations;
 
 namespace HCLI.Program.Commands
 {
-    internal class CMD_Clear : ICommand
+    internal class CMD_Clear : ArgumentExpression
     {
         public string Syntax { get; }
         public int RequiredArgCount { get; }

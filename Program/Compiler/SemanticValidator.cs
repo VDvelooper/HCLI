@@ -81,11 +81,12 @@ namespace HCLI.Program.Compiler
                     return false;
 
 
-                if (!binaryOp.IsAnyDataTypeCorrect())
+
+                /*if (!binaryOp.IsAnyDataTypeCorrect()) -> replaced with OperationData.TryQuerryData
                 {
                     _consoleView.PresentFeedback(new TypeNotMatchingExeption());
                     return false;
-                }
+                }*/
             }
 
             return true;
@@ -96,7 +97,7 @@ namespace HCLI.Program.Compiler
         {
             if (argOp.Command == null)
             {
-                Runtime.ContractsForModules.ConsoleViewContract.PresentFeedback(new UnknownCommand($"The command {argOp.Raw} is uknown."));
+                Runtime.ContractsForModules.ConsoleViewContract.PresentFeedback(new UnknownCommand($"The command {argOp.RawInput} is uknown."));
                 return false;
             }
 
