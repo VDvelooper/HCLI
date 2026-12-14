@@ -1,4 +1,5 @@
 ﻿using ModuleContracts.Abstractions;
+using ModuleContracts.Abstractions.Operations;
 using ModuleContracts.Feedback;
 using ModuleContracts.Feedback.Error;
 using ModuleContracts.Operations;

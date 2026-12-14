@@ -27,7 +27,7 @@ namespace HCLI.Program.Compiler
                 return false;
             }
             
-            if (operationChain.ArgumentOperations == null ||
+            if (operationChain.Operations == null ||
                 operationChain.UnaryOperations == null ||
                 operationChain.BinaryOperations == null ||
                 operationChain.Flags == null)
@@ -37,7 +37,7 @@ namespace HCLI.Program.Compiler
             }
 
 
-            foreach (var pair in operationChain.ArgumentOperations!)
+            foreach (var pair in operationChain.Operations!)
             {
                 ArgumentOperation argOp = pair.Value;
 

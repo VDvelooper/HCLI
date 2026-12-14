@@ -25,8 +25,8 @@ namespace HCLI.Program.Compiler
                 operationCount += operationChain.UnaryOperations.Count;
             if (operationChain.BinaryOperations != null)
                 operationCount += operationChain.BinaryOperations.Count;
-            if (operationChain.ArgumentOperations != null)
-                operationCount += operationChain.ArgumentOperations.Count;
+            if (operationChain.Operations != null)
+                operationCount += operationChain.Operations.Count;
 
 
             for (int i = 0; i < operationCount; i++)
@@ -44,11 +44,11 @@ namespace HCLI.Program.Compiler
 
                     logicOpResoult = operation.Execute(operationChain.BinaryOperations[i].Data);
                 }
-                else if (operationChain.ArgumentOperations!.ContainsKey(i))
+                else if (operationChain.Operations!.ContainsKey(i))
                 {
-                    command = operationChain.ArgumentOperations[i].Command;
+                    command = operationChain.Operations[i].Command;
 
-                    feedback = command.Execute(operationChain.ArgumentOperations[i]);
+                    feedback = command.Execute(operationChain.Operations[i]);
                 }
             }
 

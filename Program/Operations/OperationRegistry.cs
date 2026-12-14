@@ -1,12 +1,13 @@
 ﻿using HCLI.Program.Operations.Types;
 using ModuleContracts.Abstractions.Operations;
+using ModuleContracts.Operations.Expressions;
 
 namespace HCLI.Program.Operations
 {
     internal class OperationRegistry
     {
         public List<string> CorrectSyntax { get; private set; }
-        public Dictionary<string, IOperation> UnaryOps { get; set; }
+        public Dictionary<string, IExpression> UnaryOps { get; set; }
         public Dictionary<string, IOperation> BinaryOps { get; set; }
         public Dictionary<string, IOperation> TrinaryOps { get; set; }
 

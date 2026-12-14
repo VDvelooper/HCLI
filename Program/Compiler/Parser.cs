@@ -2,7 +2,6 @@
 using ModuleContracts.Abstractions.Operations;
 using ModuleContracts.Feedback.Error;
 using ModuleContracts.Operations;
-using ModuleContracts.Operations.Expressions;
 using ModuleContracts.ServiceContracts;
 
 namespace HCLI.Program.Compiler
