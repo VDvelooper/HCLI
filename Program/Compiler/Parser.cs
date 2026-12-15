@@ -2,6 +2,7 @@
 using ModuleContracts.Abstractions.Operations;
 using ModuleContracts.Feedback.Error;
 using ModuleContracts.Operations;
+using ModuleContracts.Operations.Expressions;
 using ModuleContracts.ServiceContracts;
 
 namespace HCLI.Program.Compiler
@@ -24,9 +25,11 @@ namespace HCLI.Program.Compiler
             }
 
 
-            Dictionary<int, ArgumentOperation> argOps = new Dictionary<int, ArgumentOperation>();
+            List<Operation> operations = new List<Operation>();
+
+            /*Dictionary<int, Operation> argOps = new Dictionary<int, ArgumentOperation>();
             Dictionary<int, UnaryOperation> unaryOps = new Dictionary<int, UnaryOperation>();
-            Dictionary<int, BinaryOperation> binaryOps = new Dictionary<int, BinaryOperation>();
+            Dictionary<int, BinaryOperation> binaryOps = new Dictionary<int, BinaryOperation>();*/
             List<ParsedFlag> parsedFlag = new List<ParsedFlag>();
 
             int lastPlace = 0;
@@ -53,12 +56,12 @@ namespace HCLI.Program.Compiler
 
                 // ------------ logical operation check ------------
 
-                if (Runtime.OperationsRegistry.TryGetOperation(token, out IOperation? foundOp) && foundOp != null)
+                if (Runtime.OperationsRegistry.TryGetExpression(token, out IExpression? foundExpression) && foundExpression != null)
                 {
 
-                    int oprCount = foundOp.OperandCount;
+                    int oprCount = foundExpression.OperandCount;
 
-                    switch (foundOp.OperandCount)
+                    switch (foundExpression.OperandCount)
                     {
                         // every case is ending with a continue
 
@@ -67,7 +70,7 @@ namespace HCLI.Program.Compiler
                             // unary op.
 
                             // we need this, because the found operation is IOperation type only. Basically => we need to parse again to specify the found operation
-                            if (!TryParseUnaryOperation(i, foundOp, tokens, out UnaryOperation? unaryOperation) || unaryOperation == null)
+                            if (!TryParseUnaryOperation(i, foundExpression, tokens, out UnaryOperation? unaryOperation) || unaryOperation == null)
                                 continue;
 
                             unaryOps.Add(lastPlace, unaryOperation);
@@ -79,7 +82,7 @@ namespace HCLI.Program.Compiler
 
                             // binary op
 
-                            if (!TryParseBinaryOperation(i, foundOp, tokens, out BinaryOperation? binaryOperation) || binaryOperation == null)
+                            if (!TryParseBinaryOperation(i, foundExpression, tokens, out BinaryOperation? binaryOperation) || binaryOperation == null)
                                 continue;
 
                             binaryOps.Add(lastPlace, binaryOperation);
@@ -110,11 +113,7 @@ namespace HCLI.Program.Compiler
             }
 
 
-
-
-            UnaryOperation? currentUnaryOp = null;
-            BinaryOperation? currentBinaryOp = null;
-            ArgumentOperation? currentArgOp = null;
+            Operation? currentOpration = null;
 
             int currPriority = 0;
 
@@ -129,7 +128,7 @@ namespace HCLI.Program.Compiler
             }
             else if (argOps.ContainsKey(currPriority))
             {
-                currentArgOp = argOps[currPriority];
+                currentOpration = argOps[currPriority];
             }
 
             for (int pri = 0; pri < unaryOps.Count + binaryOps.Count + argOps.Count; pri++)
@@ -155,10 +154,10 @@ namespace HCLI.Program.Compiler
                     i += currentBinaryOp.Operation.OperandCount + 2;
 
                 }
-                else if (currentArgOp != null)
+                else if (currentOpration != null)
                 {
 
-                    i += 1 + currentArgOp.RequiredArgs.Count + currentArgOp.OptionalArgs.Count;
+                    i += 1 + currentOpration.RequiredArgs.Count + currentOpration.OptionalArgs.Count;
 
                 }
 
@@ -168,7 +167,7 @@ namespace HCLI.Program.Compiler
 
                 currentUnaryOp = null;
                 currentBinaryOp = null;
-                currentArgOp = null;
+                currentOpration = null;
 
                 if (unaryOps.ContainsKey(currPriority))
                 {
@@ -180,7 +179,7 @@ namespace HCLI.Program.Compiler
                 }
                 else if (argOps.ContainsKey(currPriority))
                 {
-                    currentArgOp = argOps[currPriority];
+                    currentOpration = argOps[currPriority];
                 }
 
             }
@@ -332,9 +331,8 @@ namespace HCLI.Program.Compiler
         private bool TryParseArgumentOperation(int prasingIteratorIndex, string token, List<string> tokens, out ArgumentOperation? argumentOperation, out ArgumentExpression? argumentExpression)
         {
             argumentOperation = null;
+            argumentExpression = null;
 
-
-            argumentExpression = null!;
             int _reqArgsRemain = 0;
             int _optArgsRemain = 0;
 
@@ -358,7 +356,7 @@ namespace HCLI.Program.Compiler
 
 
 
-            // ------------ argument location check ------------
+            // ------------ argument location check ------------ NEEDS TO BE TWO DIFFERENT METHODS zzz
 
 
             List<string> requiredArguments = new List<string>();
@@ -398,9 +396,9 @@ namespace HCLI.Program.Compiler
             return true;
         }
 
-        private bool TryGetOperands(ArgumentExpression expression, List<IOper> expressions, out ArgumentOperation operation)
+        private bool TryGetOperands(ArgumentOperation operation, List<IOper> expressions, out ArgumentOperation operation)
         {
-            for (int i = 0; i < expression.RequiredArgCount; i++)
+            for (int i = 0; i < operation.Command.RequiredArgCount; i++)
             {
 
             }

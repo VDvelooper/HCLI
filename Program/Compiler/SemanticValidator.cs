@@ -95,7 +95,7 @@ namespace HCLI.Program.Compiler
 
         internal bool HandleNullExeptions(ArgumentOperation argOp)
         {
-            if (argOp.Command == null)
+            if (argOp.Expression == null)
             {
                 Runtime.ContractsForModules.ConsoleViewContract.PresentFeedback(new UnknownCommand($"The command {argOp.RawInput} is uknown."));
                 return false;

@@ -1,4 +1,5 @@
 ﻿using ModuleContracts.Abstractions.Operations;
+using ModuleContracts.Operations.Expressions;
 using System.Text;
 
 namespace HCLI.Program.Compiler
@@ -72,7 +73,7 @@ namespace HCLI.Program.Compiler
                             }
                         }
                         else if (
-                            Runtime.OperationsRegistry.TryGetOperation(c.ToString() + nextToken, out IOperation? _foundSingle) &&
+                            Runtime.OperationsRegistry.TryGetExpression(c.ToString() + nextToken, out IExpression? _foundSingle) &&
                             _foundSingle != null)
                         {
                             if (current.Length > 0)

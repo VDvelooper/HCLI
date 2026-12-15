@@ -8,14 +8,14 @@ namespace HCLI.Program.Operations
     {
         public List<string> CorrectSyntax { get; private set; }
         public Dictionary<string, IExpression> UnaryOps { get; set; }
-        public Dictionary<string, IOperation> BinaryOps { get; set; }
-        public Dictionary<string, IOperation> TrinaryOps { get; set; }
+        public Dictionary<string, IExpression> BinaryOps { get; set; }
+        public Dictionary<string, IExpression> TrinaryOps { get; set; }
 
         internal OperationRegistry()
         {
-            UnaryOps = new Dictionary<string, IOperation>();
-            BinaryOps = new Dictionary<string, IOperation>();
-            TrinaryOps = new Dictionary<string, IOperation>();
+            UnaryOps = new Dictionary<string, IExpression>();
+            BinaryOps = new Dictionary<string, IExpression>();
+            TrinaryOps = new Dictionary<string, IExpression>();
             CorrectSyntax = new List<string>();
 
             InitializeOperator(new Op_Incrementation());
@@ -31,7 +31,7 @@ namespace HCLI.Program.Operations
         }
 
 
-        public bool TryGetOperation(string operation, out IOperation? foundOp)
+        public bool TryGetExpression(string operation, out IExpression? foundOp)
         {
             if (UnaryOps.ContainsKey(operation))
             {
