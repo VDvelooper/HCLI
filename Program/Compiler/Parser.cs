@@ -43,7 +43,7 @@ namespace HCLI.Program.Compiler
 
                 // ------------ argument operation check ------------
 
-                if (TryParseArgumentOperation(i, token, tokens, out ArgumentOperation? argumentOperation) && argumentOperation != null/* && zzz <- ide mit gondoltam mi kellene még?*/)
+                if (TryParseArgumentOperation(i, token, tokens, out ArgumentOperation? argumentOperation) && argumentOperation != null/* &&  <- ide mit gondoltam mi kellene még?*/)
                 {
 
                     argOps.Add(i, argumentOperation);
@@ -328,46 +328,50 @@ namespace HCLI.Program.Compiler
         // -- private -- //
 
 
-        private bool TryParseArgumentOperation(int prasingIteratorIndex, string token, List<string> tokens, out ArgumentOperation? argumentOperation, out ArgumentExpression? argumentExpression)
+        private bool TryParseArgumentInput(string token, out ArgumentExpression? argumentExpression, out ArgumentOperation? argumentOperation)
         {
-            argumentOperation = null;
             argumentExpression = null;
-
-            int _reqArgsRemain = 0;
-            int _optArgsRemain = 0;
+            argumentOperation = null;
 
             if (Runtime.CommandRegistry.TryGetHCLICommand(token, out argumentExpression!) && argumentExpression != null)
             {
-                _reqArgsRemain = argumentExpression.RequiredArgCount;
-                _optArgsRemain = argumentExpression.OptionalArgCount;
+                argumentOperation = new ArgumentOperation(argumentExpression, token);
+                return true;
             }
             else if (Runtime.ModuleRegistry.TryGetModuleSubCommand(token, out argumentExpression!) && argumentExpression != null)
             {
-                _reqArgsRemain = argumentExpression.RequiredArgCount;
-                _optArgsRemain = argumentExpression.OptionalArgCount;
+                argumentOperation = new ArgumentOperation(argumentExpression, token);
+                return true;
             }
             else if (Runtime.ModuleRegistry.TryGetBaseCommand(token, out argumentExpression!) && argumentExpression != null)
             {
-                _reqArgsRemain = argumentExpression.RequiredArgCount;
-                _optArgsRemain = argumentExpression.OptionalArgCount;
+                argumentOperation = new ArgumentOperation(argumentExpression, token);
+                return true;
             }
             else
-                return false;
+                return false;            
+        }
 
-
-
-            // ------------ argument location check ------------ NEEDS TO BE TWO DIFFERENT METHODS zzz
-
-
+        /// <summary>
+        /// Finds the parameters for the given expression. Automaticly overrides the referenced ArgumentOperation object's RequiredArgs and OptionalArgs.
+        /// </summary>
+        /// <param name="expresion"></param>
+        /// <param name="argumentOperation">The output.</param>
+        /// <param name="prasingIteratorIndex"></param>
+        /// <param name="tokens"></param>
+        /// <returns>Wheter the required arguments were found.</returns>
+        private bool TryGetParameters(ArgumentExpression expresion, ref ArgumentOperation argumentOperation, int prasingIteratorIndex, List<string> tokens)
+        {
             List<string> requiredArguments = new List<string>();
             List<string> optionalArguments = new List<string>();
 
-            int returnReqArgs = _reqArgsRemain;
-            int returnOptArgs = _optArgsRemain;
+            int _reqArgsRemain = expresion.RequiredArgCount;
+            int _optArgsRemain = expresion.OptionalArgCount;
 
 
             for (int i = prasingIteratorIndex; i < tokens.Count; i++)
             {
+                string token = tokens[i];
 
                 if (_reqArgsRemain > 0)
                 {
@@ -381,27 +385,19 @@ namespace HCLI.Program.Compiler
                     _optArgsRemain--;
                     continue;
                 }
-                /*else if (!flaggedWarning) ???
+                else
                 {
-                    Runtime.ConsoleView.PresentFeedback(new UnusedOptionalArgument("CommandParser.cs"));
-                }*/
-                else {
                     break;
                 }
-
             }
 
-            argumentOperation = new ArgumentOperation(argumentExpression, token);
-
-            return true;
-        }
-
-        private bool TryGetOperands(ArgumentOperation operation, List<IOper> expressions, out ArgumentOperation operation)
-        {
-            for (int i = 0; i < operation.Command.RequiredArgCount; i++)
+            if (_reqArgsRemain > 0)
             {
-
+                argumentOperation.RequiredArgs = requiredArguments;
+                argumentOperation.OptionalArgs = optionalArguments;
+                return true;
             }
+            else { return false; }
         }
 
         private bool TryParseUnaryOperation(int prasingIteratorIndex, IOperation? foundOp, List<string> tokens, out UnaryOperation? unaryOperation)
