@@ -1,5 +1,4 @@
 ﻿using HCLI.Program.Operations.Types;
-using ModuleContracts.Abstractions.Operations;
 using ModuleContracts.Operations.Expressions;
 
 namespace HCLI.Program.Operations
@@ -18,8 +17,8 @@ namespace HCLI.Program.Operations
             TrinaryOps = new Dictionary<string, IExpression>();
             CorrectSyntax = new List<string>();
 
-            InitializeOperator(new Op_Incrementation());
-            InitializeOperator(new Op_Decrementation());
+            InitializeExpression(new Expr_Incrementation(typeof(double)));
+            InitializeExpression(new Expr_Decrementation(typeof(double)));
             
         }
 
@@ -62,23 +61,29 @@ namespace HCLI.Program.Operations
             return CorrectSyntax.Where(s => s.Contains(c) && s.Length > 1).Any();
         }
 
-        private void InitializeOperator(IOperation operation)
+        private void InitializeExpression(IExpression expression)
         {
-            if (operation == null)
+            if (expression == null)
             {
-                Runtime.ConsoleView.FatalError("In InitializeOperator(IOperation) the argument IOperation was null.");
+                Runtime.ConsoleView.FatalError("In InitializeExpression(IExpression) the argument IExpression was null.");
                 return;
             }
 
-            CorrectSyntax.Add(operation.OperationSymbol);
+            if (expression.RequiredInputDataCount < 0)
+            {
+                Runtime.ConsoleView.FatalError("In InitializeExpression(IExpression) the given IExpression argument's RequiredInputDataCount property's value was under 0.");
+                return;
+            }
 
-            switch (operation.OperandCount)
+            CorrectSyntax.Add(expression.Syntax);
+
+            switch (expression.RequiredInputDataCount)
             {
                 case 1:
-                    UnaryOps.Add(operation.OperationSymbol, operation);
+                    UnaryOps.Add(expression.Syntax, expression);
                     break;
                 case 2:
-                    BinaryOps.Add(operation.OperationSymbol, operation);
+                    BinaryOps.Add(expression.Syntax, expression);
                     break;
             }
 

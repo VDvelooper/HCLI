@@ -20,19 +20,14 @@ namespace HCLI.Program.Compiler
 
             List<string> tokens = _lexer.Tokenize(raw);
 
-            if (tokens.Count == 0) {
+            if (tokens.Count == 0) 
                 return null;
-            }
+            
 
 
-            List<Operation> operations = new List<Operation>();
-
-            /*Dictionary<int, Operation> argOps = new Dictionary<int, ArgumentOperation>();
-            Dictionary<int, UnaryOperation> unaryOps = new Dictionary<int, UnaryOperation>();
-            Dictionary<int, BinaryOperation> binaryOps = new Dictionary<int, BinaryOperation>();*/
+            List<IOperation> operations = new List<IOperation>();
             List<ParsedFlag> parsedFlag = new List<ParsedFlag>();
 
-            int lastPlace = 0;
 
 
             for (int i = 0; i < tokens.Count; i++)
@@ -43,19 +38,16 @@ namespace HCLI.Program.Compiler
 
                 // ------------ argument operation check ------------
 
-                if (TryParseArgumentOperation(i, token, tokens, out ArgumentOperation? argumentOperation) && argumentOperation != null/* &&  <- ide mit gondoltam mi kellene még?*/)
+                if (TryParseArgumentInput(token, out ArgumentExpression? argumentExpression, out ArgumentOperation? argumentOperation) && argumentExpression != null)
                 {
-
-                    argOps.Add(i, argumentOperation);
-                    lastPlace = i;
-                    lastPlace++;
-
+                    operations.Add(argumentOperation!); 
                     continue;
                 }
 
 
                 // ------------ logical operation check ------------
 
+                // zzz
                 if (Runtime.OperationsRegistry.TryGetExpression(token, out IExpression? foundExpression) && foundExpression != null)
                 {
 
@@ -134,53 +126,6 @@ namespace HCLI.Program.Compiler
             for (int pri = 0; pri < unaryOps.Count + binaryOps.Count + argOps.Count; pri++)
             {
 
-                // zzz...
-
-            }
-
-
-            for (int i = 0; i < tokens.Count; currPriority++)
-            {
-
-                if (currentUnaryOp != null)
-                {
-
-                    i += currentUnaryOp.Operation.OperandCount + 1;
-
-                }
-                else if (currentBinaryOp != null)
-                {
-
-                    i += currentBinaryOp.Operation.OperandCount + 2;
-
-                }
-                else if (currentOpration != null)
-                {
-
-                    i += 1 + currentOpration.RequiredArgs.Count + currentOpration.OptionalArgs.Count;
-
-                }
-
-
-
-
-
-                currentUnaryOp = null;
-                currentBinaryOp = null;
-                currentOpration = null;
-
-                if (unaryOps.ContainsKey(currPriority))
-                {
-                    currentUnaryOp = unaryOps[currPriority];
-                }
-                else if (binaryOps.ContainsKey(currPriority))
-                {
-                    currentBinaryOp = binaryOps[currPriority];
-                }
-                else if (argOps.ContainsKey(currPriority))
-                {
-                    currentOpration = argOps[currPriority];
-                }
 
             }
 
@@ -351,6 +296,8 @@ namespace HCLI.Program.Compiler
             else
                 return false;            
         }
+
+        private bool TryParse
 
         /// <summary>
         /// Finds the parameters for the given expression. Automaticly overrides the referenced ArgumentOperation object's RequiredArgs and OptionalArgs.
